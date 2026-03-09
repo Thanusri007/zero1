@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LearnSphere – AI-Powered ML Learning</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"/>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">LearnSphere</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose">✕</button>
+    </div>
+
+    <div class="profile-card" id="profileCard">
+      <div class="profile-avatar" id="profileAvatar">L</div>
+      <div class="profile-info">
+        <div class="profile-name" id="profileName">Learner</div>
+        <div class="profile-badge" id="profileBadge">Beginner</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">LEARNING STYLE</div>
+      <div class="style-pills" id="stylePills">
+        <button class="pill active" data-style="conceptual">Conceptual</button>
+        <button class="pill" data-style="visual">Visual</button>
+        <button class="pill" data-style="mathematical">Math</button>
+        <button class="pill" data-style="practical">Practical</button>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">DIFFICULTY</div>
+      <div class="level-slider-wrap">
+        <input type="range" id="levelSlider" min="0" max="2" step="1" value="0" class="level-slider"/>
+        <div class="level-labels">
+          <span>Beginner</span><span>Intermediate</span><span>Advanced</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">ML TOPICS</div>
+      <div class="topics-list" id="topicsList">
+        {% for topic in topics %}
+        <button class="topic-item" data-topic="{{ topic }}">{{ topic }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="section-label">PROGRESS</div>
+      <div class="progress-stats">
+        <div class="stat"><span class="stat-num" id="topicsCount">0</span><span class="stat-label">Topics</span></div>
+        <div class="stat"><span class="stat-num" id="quizCount">0</span><span class="stat-label">Quizzes</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <!-- TOP NAV -->
+    <nav class="topnav">
+      <button class="menu-btn" id="menuBtn">☰</button>
+      <div class="nav-topic" id="navTopic">Select a Topic to Begin</div>
+      <div class="nav-actions">
+        <button class="nav-btn" id="profileBtn" title="Edit Profile">👤</button>
+        <div class="api-indicator" id="apiIndicator">
+          <span class="api-dot"></span> AI Ready
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO (shown when no topic selected) -->
+    <section class="hero" id="heroSection">
+      <div class="hero-content">
+        <div class="hero-badge">Generative AI × Machine Learning</div>
+        <h1 class="hero-title">Learn ML with<br/><span class="gradient-text">Adaptive AI</span></h1>
+        <p class="hero-subtitle">Personalized explanations, live code generation, interactive quizzes, visual aids, and audio lessons — all powered by Gemini AI.</p>
+        <div class="hero-features">
+          <div class="feature-chip">🧠 Concept Explanations</div>
+          <div class="feature-chip">💻 Code Generation</div>
+          <div class="feature-chip">👁️ Visual Learning</div>
+          <div class="feature-chip">🎧 Audio Lessons</div>
+          <div class="feature-chip">🧩 Adaptive Quizzes</div>
+        </div>
+        <button class="cta-btn" id="ctaBtn">Start Learning →</button>
+      </div>
+      <div class="hero-visual">
+        <div class="neural-net" id="neuralNet"></div>
+      </div>
+    </section>
+
+    <!-- LEARNING PANEL (shown when topic selected) -->
+    <section class="learning-panel" id="learningPanel" style="display:none">
+
+      <!-- TAB BAR -->
+      <div class="tab-bar">
+        <button class="tab active" data-tab="explain">📖 Explain</button>
+        <button class="tab" data-tab="code">💻 Code</button>
+        <button class="tab" data-tab="visual">🎨 Visual</button>
+        <button class="tab" data-tab="audio">🎧 Audio</button>
+        <button class="tab" data-tab="quiz">🧩 Quiz</button>
+        <button class="tab" data-tab="chat">💬 Chat</button>
+      </div>
+
+      <!-- EXPLAIN TAB -->
+      <div class="tab-content active" id="tab-explain">
+        <div class="content-header">
+          <h2 class="content-title" id="explainTitle">Loading...</h2>
+          <span class="content-meta" id="explainMeta"></span>
+        </div>
+        <div class="loading-state" id="explainLoading">
+          <div class="loader-ring"></div>
+          <p>Generating personalized explanation...</p>
+        </div>
+        <div class="explain-body" id="explainBody" style="display:none">
+          <div class="summary-box" id="explainSummary"></div>
+          <div class="two-col">
+            <div class="explanation-text" id="explainText"></div>
+            <div class="sidebar-cards">
+              <div class="info-card" id="analogyCard">
+                <div class="card-label">💡 ANALOGY</div>
+                <div class="card-body" id="analogyText"></div>
+              </div>
+              <div class="info-card" id="conceptsCard">
+                <div class="card-label">🔑 KEY CONCEPTS</div>
+                <div class="card-body" id="conceptsList"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ascii-diagram" id="asciiDiagram" style="display:none">
+            <div class="card-label">📊 DIAGRAM</div>
+            <pre id="asciiContent"></pre>
+          </div>
+          <div class="two-col mt20">
+            <div class="info-card">
+              <div class="card-label">✅ USE CASES</div>
+              <ul class="bullet-list" id="useCasesList"></ul>
+            </div>
+            <div class="info-card">
+              <div class="card-label">⚠️ COMMON MISTAKES</div>
+              <ul class="bullet-list" id="mistakesList"></ul>
+            </div>
+          </div>
+          <div class="next-topics" id="nextTopics">
+            <div class="card-label">🚀 EXPLORE NEXT</div>
+            <div class="next-chips" id="nextChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CODE TAB -->
+      <div class="tab-content" id="tab-code">
+        <div class="code-controls">
+          <select id="codeTask" class="code-select">
+            <option value="basic implementation">Basic Implementation</option>
+            <option value="from scratch without libraries">From Scratch</option>
+            <option value="with sklearn">With Scikit-Learn</option>
+            <option value="with visualization">With Visualization</option>
+            <option value="complete pipeline">Full ML Pipeline</option>
+          </select>
+          <button class="gen-btn" id="genCodeBtn">⚡ Generate Code</button>
+        </div>
+        <div class="loading-state" id="codeLoading" style="display:none">
+          <div class="loader-ring"></div><p>Generating code...</p>
+        </div>
+        <div class="code-body" id="codeBody" style="display:none">
+          <div class="code-header-bar">
+            <span class="code-title-label" id="codeTitle"></span>
+            <button class="copy-btn" id="copyCodeBtn">📋 Copy</button>
+          </div>
+          <div class="code-description" id="codeDescription"></div>
+          <div class="code-block-wrap">
+            <pre><code class="language-python" id="codeBlock"></code></pre>
+          </div>
+          <div class="code-explanation" id="codeExplanation"></div>
+          <div class="two-col mt20">
+            <div class="info-card">
+              <div class="card-label">📦 LIBRARIES NEEDED</div>
+              <div id="librariesList" class="libs-wrap"></div>
+            </div>
+            <div class="info-card">
+              <div class="card-label">🏋️ EXERCISES</div>
+              <ul class="bullet-list" id="exercisesList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VISUAL TAB -->
+      <div class="tab-content" id="tab-visual">
+        <div class="visual-controls">
+          <button class="gen-btn" id="genVisualBtn">🎨 Generate Visualization</button>
+        </div>
+        <div class="loading-state" id="visualLoading" style="display:none">
+          <div class="loader-ring"></div><p>Creating visualization...</p>
+        </div>
+        <div class="visual-body" id="visualBody" style="display:none">
+          <div class="visual-title" id="visualTitle"></div>
+          <div class="svg-container" id="svgContainer"></div>
+          <div class="visual-description" id="visualDescription"></div>
+          <div class="annotations-list" id="annotationsList"></div>
+        </div>
+      </div>
+
+      <!-- AUDIO TAB -->
+      <div class="tab-content" id="tab-audio">
+        <div class="audio-controls">
+          <button class="gen-btn" id="genAudioBtn">🎙️ Generate Audio Lesson</button>
+        </div>
+        <div class="loading-state" id="audioLoading" style="display:none">
+          <div class="loader-ring"></div><p>Generating audio lesson script...</p>
+        </div>
+        <div class="audio-body" id="audioBody" style="display:none">
+          <div class="audio-player-card">
+            <div class="audio-header">
+              <div class="audio-icon">🎧</div>
+              <div>
+                <div class="audio-title" id="audioTitle"></div>
+                <div class="audio-duration" id="audioDuration"></div>
+              </div>
+            </div>
+            <div class="audio-controls-row">
+              <button class="play-btn" id="playBtn">▶ Read Aloud</button>
+              <button class="stop-btn" id="stopBtn">⏹ Stop</button>
+            </div>
+            <div class="audio-progress" id="audioProgress" style="display:none">
+              <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+              <span id="progressText">Reading...</span>
+            </div>
+          </div>
+          <div class="script-container">
+            <div class="card-label">📝 LESSON SCRIPT</div>
+            <div class="script-text" id="scriptText"></div>
+          </div>
+          <div class="two-col mt20">
+            <div class="info-card">
+              <div class="card-label">🎯 KEY TAKEAWAYS</div>
+              <ul class="bullet-list" id="takeawaysList"></ul>
+            </div>
+            <div class="info-card">
+              <div class="card-label">⏸️ PAUSE & REFLECT</div>
+              <ul class="bullet-list" id="pauseList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ TAB -->
+      <div class="tab-content" id="tab-quiz">
+        <div class="quiz-controls" id="quizControls">
+          <button class="gen-btn" id="genQuizBtn">🧩 Generate Quiz</button>
+        </div>
+        <div class="loading-state" id="quizLoading" style="display:none">
+          <div class="loader-ring"></div><p>Generating quiz...</p>
+        </div>
+        <div class="quiz-body" id="quizBody" style="display:none">
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quizProgressFill"></div>
+          </div>
+          <div class="question-counter" id="questionCounter">Question 1 / 5</div>
+          <div class="question-card" id="questionCard">
+            <div class="question-text" id="questionText"></div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div class="feedback-box" id="feedbackBox" style="display:none"></div>
+            <button class="next-btn" id="nextBtn" style="display:none">Next →</button>
+          </div>
+          <div class="quiz-results" id="quizResults" style="display:none">
+            <div class="score-circle" id="scoreCircle"></div>
+            <div class="score-message" id="scoreMessage"></div>
+            <button class="gen-btn mt20" id="retryQuizBtn">🔄 Retry Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT TAB -->
+      <div class="tab-content" id="tab-chat">
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg assistant">
+              <div class="msg-avatar">⬡</div>
+              <div class="msg-bubble">Hi! I'm your LearnSphere AI tutor. Ask me anything about the current topic — I'm here to help!</div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask a question about this topic..."/>
+            <button class="send-btn" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-overlay" id="profileModal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Your Learning Profile</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Your Name</label>
+        <input type="text" id="nameInput" class="form-input" placeholder="Enter your name"/>
+        <label class="form-label">Learning Style</label>
+        <select id="styleSelect" class="form-input">
+          <option value="conceptual">Conceptual – Analogies & Intuition</option>
+          <option value="visual">Visual – Diagrams & Charts</option>
+          <option value="mathematical">Mathematical – Formulas & Proofs</option>
+          <option value="practical">Practical – Code & Examples</option>
+        </select>
+        <label class="form-label">Difficulty Level</label>
+        <select id="levelSelect" class="form-input">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <button class="gen-btn w100" id="saveProfileBtn">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
